@@ -1,6 +1,16 @@
 import os
 
 
+def get_dir_details(directory: str) -> list[str]:
+    children: list[str] = []
+    for child in os.listdir(directory):
+        abs_child = os.path.join(directory, child)
+        children.append(
+            f"  - {child}: file_size={os.path.getsize(abs_child)} bytes, is_dir={os.path.isdir(abs_child)}"
+        )
+    return children
+
+
 def get_files_info(working_directory: str, directory: str = ".") -> str:
     try:
         abs_working_dir = os.path.abspath(working_directory)
@@ -9,6 +19,8 @@ def get_files_info(working_directory: str, directory: str = ".") -> str:
             return f'Error: Cannot list "{directory}" as it is outside the permitted working directory'
         if not os.path.isdir(target_dir):
             return f'Error: "{directory}" is not a directory'
-        return f'Success: "{directory}" is within the working directory'
-    except Exception as e:
+
+        return "\n".join(get_dir_details(target_dir))
+
+    except Exception as e:  # noqa: BLE001
         return f"Error: {e}"
