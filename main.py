@@ -19,6 +19,7 @@ def main():
     client = OpenAI(
         base_url="https://openrouter.ai/api/v1",
         api_key=api_key,
+        project="bootdev-ai-agent"
     )
     messages = [
         {"role": "user", "content": args.user_prompt},
