@@ -1,10 +1,10 @@
 import argparse
-import json
 import os
 import sys
 
 from dotenv import load_dotenv
 from openai import OpenAI
+from openai.types.chat import ChatCompletionMessage
 
 from call_function import *
 from prompts import system_prompt
@@ -29,10 +29,21 @@ def main():
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": args.user_prompt},
     ]
-    generate_content(client, messages, args.verbose)
+
+    for _ in range(10):
+        model_response, model_tools = generate_content(client, messages, args.verbose)
+        if not model_tools:
+            return
+        messages.append(model_response)
+        messages.extend(model_tools)
+
+    print("ERROR: Model wasn't able to complete the task in under 20 calls, exiting")
+    sys.exit(1)
 
 
-def generate_content(client: OpenAI, messages: list, verbose: bool) -> None:
+def generate_content(
+    client: OpenAI, messages: list, verbose: bool
+) -> tuple[ChatCompletionMessage, list[dict]]:
     response = client.chat.completions.create(
         model="openrouter/free",
         messages=messages,
@@ -52,13 +63,18 @@ def generate_content(client: OpenAI, messages: list, verbose: bool) -> None:
         print(response.choices[0].message.content)
         sys.exit(0)
 
+    message_tool_calls = []
+
     for tool_call in message.tool_calls:
         if tool_call.type == "function":
             result_message = call_function(tool_call, verbose)
+            message_tool_calls.append(result_message)
             if not result_message["content"]:
                 raise RuntimeError("content missing from call_function")
             if verbose:
                 print(f"-> {result_message['content']}")
+
+    return message, message_tool_calls
 
 
 if __name__ == "__main__":
