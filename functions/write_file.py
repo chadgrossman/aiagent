@@ -1,5 +1,26 @@
 import os
 
+schema_write_file = {
+    "type": "function",
+    "function": {
+        "name": "write_file",
+        "description": "Writes the contents of a file at a specified path relative to the working directory, providing an error or success message and how many characters were written on success",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "file_path": {
+                    "type": "string",
+                    "description": "File path write the files contents to, relative to the working directory",
+                },
+                "content": {
+                    "type": "str",
+                    "description": "The body of the file to be written. Will overwrite the current file or create one if it does not exist",
+                },
+            },
+            "required": ["file_path", "content"],
+        },
+    },
+}
 
 def write_file(working_directory: str, file_path: str, content: str) -> str:
     try:
